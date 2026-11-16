@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "title": "한국의 한자와 한자어 — 9·10·11주차",
-  "description": "9·10·11주차 1·2차시 교재의 독립된 한자어 및 한자와 유사 한자 비교 항목. 본문 문장 제외. 뜻은 학습용 풀이로 보충.",
+  "title": "한국의 한자와 한자어 — 9·10·11·12주차",
+  "description": "9·10·11·12주차 교재의 독립된 한자어 및 한자와 유사 한자 비교 항목. 본문 문장 제외. 뜻은 학습용 풀이로 보충.",
   "words": [
     {
       "hanja": "過去",
@@ -1770,6 +1770,310 @@
       "components": "喜:기쁠 희 | 劇:심할 극",
       "example": "",
       "lesson": "11주차 2차시"
+    },
+    {
+      "hanja": "斷",
+      "reading": "단",
+      "meaning": "끊다, 결단하다",
+      "components": "斷:끊을 단",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "斷言",
+      "reading": "단언",
+      "meaning": "확신을 가지고 분명하게 말함",
+      "components": "斷:끊을 단 | 言:말씀 언",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "斷絶",
+      "reading": "단절",
+      "meaning": "관계나 이어지던 것이 끊어짐",
+      "components": "斷:끊을 단 | 絶:끊을 절",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "判斷",
+      "reading": "판단",
+      "meaning": "사정이나 기준을 따져 결론을 내림",
+      "components": "判:판단할 판 | 斷:끊을 단",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "壟斷",
+      "reading": "농단",
+      "meaning": "이익이나 권리를 독차지하거나 제멋대로 좌우함",
+      "components": "壟:밭두둑 롱 | 斷:끊을 단",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "繼",
+      "reading": "계",
+      "meaning": "잇다, 이어받다",
+      "components": "繼:이을 계",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "懷",
+      "reading": "회",
+      "meaning": "마음에 품다",
+      "components": "懷:품을 회",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "懷古",
+      "reading": "회고",
+      "meaning": "옛날을 그리워하며 돌이켜 생각함",
+      "components": "懷:품을 회 | 古:옛 고",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "感懷",
+      "reading": "감회",
+      "meaning": "어떤 일을 대하면서 마음속에 느끼는 생각이나 감정",
+      "components": "感:느낄 감 | 懷:품을 회",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "懷抱",
+      "reading": "회포",
+      "meaning": "마음속에 품고 있는 생각이나 감정",
+      "components": "懷:품을 회 | 抱:안을 포",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "懷柔",
+      "reading": "회유",
+      "meaning": "타이르고 달래어 마음을 돌리게 함",
+      "components": "懷:품을 회 | 柔:부드러울 유",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "達",
+      "reading": "달",
+      "meaning": "통하다, 통달하다",
+      "components": "達:통달할 달",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "傳達",
+      "reading": "전달",
+      "meaning": "말이나 정보 등을 다른 사람에게 전함",
+      "components": "傳:전할 전 | 達:통달할 달",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "到達",
+      "reading": "도달",
+      "meaning": "목적한 곳이나 수준에 다다름",
+      "components": "到:이를 도 | 達:통달할 달",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "達成",
+      "reading": "달성",
+      "meaning": "목적이나 목표를 이룸",
+      "components": "達:통달할 달 | 成:이룰 성",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "達辯",
+      "reading": "달변",
+      "meaning": "말을 막힘없이 유창하게 잘함",
+      "components": "達:통달할 달 | 辯:말씀 변",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "勢",
+      "reading": "세",
+      "meaning": "형세, 기세, 힘",
+      "components": "勢:형세 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "威勢",
+      "reading": "위세",
+      "meaning": "사람을 압도하는 위엄과 기세",
+      "components": "威:위엄 위 | 勢:형세 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "實勢",
+      "reading": "실세",
+      "meaning": "실제로 세력이나 권력을 가진 사람 또는 그 세력",
+      "components": "實:열매 실 | 勢:형세 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛勢",
+      "reading": "허세",
+      "meaning": "실속 없이 겉으로 드러내는 기세",
+      "components": "虛:빌 허 | 勢:형세 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "去勢",
+      "reading": "거세",
+      "meaning": "생식 기능을 없앰; 세력이나 힘을 꺾음",
+      "components": "去:갈 거 | 勢:형세 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "熱",
+      "reading": "열",
+      "meaning": "덥다, 열기",
+      "components": "熱:더울 열",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗",
+      "reading": "세",
+      "meaning": "씻다",
+      "components": "洗:씻을 세",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗面",
+      "reading": "세면",
+      "meaning": "얼굴을 씻음",
+      "components": "洗:씻을 세 | 面:낯 면",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗濯",
+      "reading": "세탁",
+      "meaning": "옷이나 천 등을 빨아 깨끗하게 함",
+      "components": "洗:씻을 세 | 濯:씻을 탁",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗淨",
+      "reading": "세정",
+      "meaning": "씻어서 깨끗하게 함",
+      "components": "洗:씻을 세 | 淨:깨끗할 정",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗鍊",
+      "reading": "세련",
+      "meaning": "말이나 표현, 솜씨 등을 갈고닦아 익숙하고 매끄럽게 함; 洗練의 이체 표기",
+      "components": "洗:씻을 세 | 鍊:쇠 불릴 련",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "洗練",
+      "reading": "세련",
+      "meaning": "갈고닦아 익숙하고 매끄럽게 함; 洗鍊과 같은 말",
+      "components": "洗:씻을 세 | 練:익힐 련",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛",
+      "reading": "허",
+      "meaning": "비다, 헛되다",
+      "components": "虛:빌 허",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛空",
+      "reading": "허공",
+      "meaning": "텅 빈 공중이나 공간",
+      "components": "虛:빌 허 | 空:빌 공",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛無",
+      "reading": "허무",
+      "meaning": "아무것도 없이 텅 비어 있거나 보람이 없음",
+      "components": "虛:빌 허 | 無:없을 무",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛僞",
+      "reading": "허위",
+      "meaning": "진실이 아닌 거짓",
+      "components": "虛:빌 허 | 僞:거짓 위",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "虛構",
+      "reading": "허구",
+      "meaning": "사실이 아닌 일을 꾸며 만듦",
+      "components": "虛:빌 허 | 構:얽을 구",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "離",
+      "reading": "리",
+      "meaning": "떨어지다, 떠나다",
+      "components": "離:떠날 리",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "離別",
+      "reading": "이별",
+      "meaning": "서로 떨어져 헤어짐",
+      "components": "離:떠날 리 | 別:나눌 별",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "離散",
+      "reading": "이산",
+      "meaning": "뿔뿔이 흩어져 떨어짐",
+      "components": "離:떠날 리 | 散:흩어질 산",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "乖離",
+      "reading": "괴리",
+      "meaning": "서로 동떨어져 어긋남",
+      "components": "乖:어그러질 괴 | 離:떠날 리",
+      "example": "",
+      "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "離陸",
+      "reading": "이륙",
+      "meaning": "비행기가 땅에서 떠올라 비행을 시작함",
+      "components": "離:떠날 리 | 陸:뭍 륙",
+      "example": "",
+      "lesson": "12주차 1차시"
     }
   ],
   "removeOnce": [
