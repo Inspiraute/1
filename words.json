@@ -2074,6 +2074,310 @@
       "components": "離:떠날 리 | 陸:뭍 륙",
       "example": "",
       "lesson": "12주차 1차시"
+    },
+    {
+      "hanja": "盡",
+      "reading": "진",
+      "meaning": "다하다, 모두 끝내다",
+      "components": "盡:다할 진",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "消盡",
+      "reading": "소진",
+      "meaning": "기운이나 재물 등이 다하여 없어짐",
+      "components": "消:사라질 소 | 盡:다할 진",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "蕩盡",
+      "reading": "탕진",
+      "meaning": "재물 등을 모조리 써서 없앰",
+      "components": "蕩:방탕할 탕 | 盡:다할 진",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "未盡",
+      "reading": "미진",
+      "meaning": "아직 다하지 못하거나 끝내지 못함",
+      "components": "未:아닐 미 | 盡:다할 진",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "極盡",
+      "reading": "극진",
+      "meaning": "정성이나 마음을 더없이 다함",
+      "components": "極:극진할 극 | 盡:다할 진",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "書",
+      "reading": "서",
+      "meaning": "글 또는 책",
+      "components": "書:글 서",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "晝",
+      "reading": "주",
+      "meaning": "낮",
+      "components": "晝:낮 주",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "畫",
+      "reading": "화",
+      "meaning": "그림 또는 그리다",
+      "components": "畫:그림 화",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "標",
+      "reading": "표",
+      "meaning": "나타내거나 표시하다",
+      "components": "標:표할 표",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "標示",
+      "reading": "표시",
+      "meaning": "무엇을 나타내어 보임",
+      "components": "標:표할 표 | 示:보일 시",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "標榜",
+      "reading": "표방",
+      "meaning": "어떤 주장이나 목표 등을 내세움",
+      "components": "標:표할 표 | 榜:방 방",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "標準",
+      "reading": "표준",
+      "meaning": "사물의 정도나 판단의 기준",
+      "components": "標:표할 표 | 準:준할 준",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "目標",
+      "reading": "목표",
+      "meaning": "이루거나 도달하려고 정한 대상",
+      "components": "目:눈 목 | 標:표할 표",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "票",
+      "reading": "표",
+      "meaning": "표, 증표",
+      "components": "票:표 표",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "漂",
+      "reading": "표",
+      "meaning": "물에 떠다니다",
+      "components": "漂:떠다닐 표",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "除",
+      "reading": "제",
+      "meaning": "덜거나 없애다",
+      "components": "除:덜 제",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "排除",
+      "reading": "배제",
+      "meaning": "받아들이지 않고 밀어내거나 제외함",
+      "components": "排:밀칠 배 | 除:덜 제",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "削除",
+      "reading": "삭제",
+      "meaning": "깎아 내듯이 지워 없앰",
+      "components": "削:깎을 삭 | 除:덜 제",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "除去",
+      "reading": "제거",
+      "meaning": "덜어 내어 없앰",
+      "components": "除:덜 제 | 去:갈 거",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "解除",
+      "reading": "해제",
+      "meaning": "구속이나 제약 등을 풀어 없앰",
+      "components": "解:풀 해 | 除:덜 제",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "興",
+      "reading": "흥",
+      "meaning": "일어나다, 번성하다",
+      "components": "興:일 흥",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "興起",
+      "reading": "흥기",
+      "meaning": "기운이나 세력 등이 왕성하게 일어남",
+      "components": "興:일 흥 | 起:일어날 기",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "復興",
+      "reading": "부흥",
+      "meaning": "쇠퇴했던 것이 다시 일어나 번성함",
+      "components": "復:다시 부 | 興:일 흥",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "興味",
+      "reading": "흥미",
+      "meaning": "관심을 끄는 재미",
+      "components": "興:일 흥 | 味:맛 미",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "卽興",
+      "reading": "즉흥",
+      "meaning": "그 자리에서 바로 일어나는 흥취나 행동",
+      "components": "卽:곧 즉 | 興:일 흥",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閑",
+      "reading": "한",
+      "meaning": "한가하다",
+      "components": "閑:한가할 한",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閑暇",
+      "reading": "한가",
+      "meaning": "일이 없어 여유롭고 한가함",
+      "components": "閑:한가할 한 | 暇:겨를 가",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "假",
+      "reading": "가",
+      "meaning": "거짓, 임시의 것",
+      "components": "假:거짓 가",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閑寂",
+      "reading": "한적",
+      "meaning": "한가하고 고요함",
+      "components": "閑:한가할 한 | 寂:고요할 적",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閑散",
+      "reading": "한산",
+      "meaning": "일이나 사람이 적어 한가하고 조용함",
+      "components": "閑:한가할 한 | 散:흩어질 산",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "農閑",
+      "reading": "농한",
+      "meaning": "농사일이 한가한 때",
+      "components": "農:농사 농 | 閑:한가할 한",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "間",
+      "reading": "간",
+      "meaning": "사이",
+      "components": "間:사이 간",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閱",
+      "reading": "열",
+      "meaning": "세거나 살펴보다",
+      "components": "閱:셀 열",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "問",
+      "reading": "문",
+      "meaning": "묻다",
+      "components": "問:물을 문",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "聞",
+      "reading": "문",
+      "meaning": "듣다",
+      "components": "聞:들을 문",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "開",
+      "reading": "개",
+      "meaning": "열다",
+      "components": "開:열 개",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "閉",
+      "reading": "폐",
+      "meaning": "닫다",
+      "components": "閉:닫을 폐",
+      "example": "",
+      "lesson": "12주차 2차시"
+    },
+    {
+      "hanja": "窮而後工",
+      "reading": "궁이후공",
+      "meaning": "궁핍하고 어려운 처지에 놓인 뒤에야 시문이 더욱 뛰어나게 됨",
+      "components": "窮:궁할 궁 | 而:말 이을 이 | 後:뒤 후 | 工:공교할 공",
+      "example": "",
+      "lesson": "12주차 2차시"
     }
   ],
   "removeOnce": [
