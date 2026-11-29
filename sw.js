@@ -1,4 +1,4 @@
-const CACHE='hanjagyeol-static-v3';
+const CACHE='hanjagyeol-static-v4';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./words.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hanjagyeol-')&&k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
