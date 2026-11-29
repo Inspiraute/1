@@ -40,6 +40,7 @@
 </section>
 <nav class="nav" aria-label="화면 이동"><button class="active" data-tab="study">◎ 암기하기</button><button data-tab="words">▤ 나의 단어장</button><button data-tab="import">⇩ 일괄 등록 · 백업</button><button data-tab="stats">▦ 통계</button></nav>
 <div class="syncbar"><span id="sync-status" role="status">단어장 동기화 준비 중</span><button id="sync-now" class="btn mini secondary" type="button">↻ 지금 확인</button></div>
+<div class="syncbar" style="flex-wrap:wrap"><span id="cloud-status" role="status">개인 기록 · 기기에 저장 중</span><div style="display:flex;gap:6px"><button id="cloud-login" class="btn mini primary" type="button">Google 로그인</button><button id="cloud-retry" class="btn mini secondary" type="button" hidden>다시 확인</button><button id="cloud-logout" class="btn mini outline" type="button" hidden>로그아웃</button></div></div>
 <main>
 <section id="pane-study" class="pane active">
  <div class="study-grid">
@@ -73,7 +74,7 @@
 <section id="pane-import" class="pane">
  <div class="importgrid">
   <div class="panel contentpanel"><div class="sectiontitle">여러 단어 한 번에 추가</div><p class="small muted">엑셀에서 복사한 표를 그대로 붙여넣어도 돼. 한 줄에 한 단어씩 작성해.</p><textarea id="bulk-input" class="importtext" aria-label="일괄 등록 텍스트" spellcheck="false" placeholder="乖離&#9;괴리&#9;서로 어긋나거나 동떨어짐&#9;乖:어그러질 괴 | 離:떠날 리"></textarea><div class="formactions"><button class="btn primary" id="bulk-add">+ 단어 일괄 등록</button><button class="btn secondary" id="bulk-example">예시 입력</button></div><div class="note">열 순서: <strong>한자어 [탭] 읽기 [탭] 뜻 [탭] 개별 음훈 [탭] 예문</strong><br>앞의 세 열만 있어도 등록할 수 있어. 같은 한자어·읽기 조합은 중복 추가하지 않아.</div><div class="codeexample">乖離    괴리    서로 어긋나거나 동떨어짐    乖:어그러질 괴 | 離:떠날 리<br>歸結    귀결    일정한 결론에 이름    歸:돌아갈 귀 | 結:맺을 결</div></div>
-  <div class="panel contentpanel help"><div class="sectiontitle">내 단어장 백업</div><p>브라우저에 기록을 자동 저장하지만, 앱 데이터가 삭제되거나 다른 기기로 옮길 때를 대비해 파일로도 보관하길 추천해.</p><div class="formactions"><button class="btn primary" id="export-json">JSON 전체 백업</button><button class="btn outline" id="export-tsv">엑셀용 TSV 내보내기</button></div><div class="divider"></div><div class="sectiontitle">백업 불러오기</div><p>이 앱에서 만든 JSON 파일을 가져오면 카드와 정오답 기록을 합칠 수 있어.</p><button class="btn secondary" id="import-json-btn">JSON 파일 선택</button><input class="file-hidden" type="file" accept=".json,application/json" id="import-json"/><div class="divider"></div><div class="sectiontitle">주의할 점</div><p>공용 한자어는 GitHub에서 자동으로 추가돼. 개인 학습 기록과 직접 등록한 단어는 이 기기에만 저장되고 다른 기기로 자동 전송되지 않아. 정기적으로 JSON 백업을 보관해 줘.</p><button class="btn outline" id="reset-progress">전체 학습 기록 초기화</button></div>
+  <div class="panel contentpanel help"><div class="sectiontitle">내 단어장 백업</div><p>브라우저에 기록을 자동 저장하지만, 앱 데이터가 삭제되거나 다른 기기로 옮길 때를 대비해 파일로도 보관하길 추천해.</p><div class="formactions"><button class="btn primary" id="export-json">JSON 전체 백업</button><button class="btn outline" id="export-tsv">엑셀용 TSV 내보내기</button></div><div class="divider"></div><div class="sectiontitle">백업 불러오기</div><p>이 앱에서 만든 JSON 파일을 가져오면 카드와 정오답 기록을 합칠 수 있어.</p><button class="btn secondary" id="import-json-btn">JSON 파일 선택</button><input class="file-hidden" type="file" accept=".json,application/json" id="import-json"/><div class="divider"></div><div class="sectiontitle">주의할 점</div><p>공용 한자어는 GitHub에서 자동으로 추가돼. Google 로그인 후 개인 단어와 누적 학습 기록이 동기화돼. 최초 연결 전 JSON 백업을 추천해. 로그아웃해도 이 기기에 기록이 남아.</p><button class="btn outline" id="reset-progress">전체 학습 기록 초기화</button></div>
  </div>
 </section>
 <section id="pane-stats" class="pane">
@@ -104,8 +105,152 @@
  let settings={direction:'hanja',order:'random',filter:'all'};try{settings={...settings,...JSON.parse(safeStorage('get',SETKEY)||'{}')}}catch(e){}
  if(!['hanja','reading','mix'].includes(settings.direction))settings.direction='hanja';if(!['random','wrong'].includes(settings.order))settings.order='random';if(!['all','wrong','new'].includes(settings.filter))settings.filter='all';
  let currentId=null,curDir='hanja',revealed=false,usedIds=[],editId=null,sessionCorrect=0,sessionWrong=0,toastTimer=null;
- function persist(){if(!safeStorage('set',KEY,JSON.stringify(cards)))$('#storage-status').textContent='⚠ 자동 저장 제한 · JSON 백업 권장'}
+ function persist(mode='change'){captureCloud(mode);if(!safeStorage('set',KEY,JSON.stringify(cards)))$('#storage-status').textContent='⚠ 자동 저장 제한 · JSON 백업 권장'}
  function persistSettings(){safeStorage('set',SETKEY,JSON.stringify(settings))}
+
+ // Personal cloud sync: immutable operations, per-device initial import, retry-safe document IDs.
+ const CLOUDKEY='hanjagyeol.cloud.v1';
+ let cloudState={owner:'',device:uid(),queue:[],clock:0};
+ try{let saved=JSON.parse(safeStorage('get',CLOUDKEY)||'null');if(saved&&Array.isArray(saved.queue)&&saved.device)cloudState={...cloudState,...saved}}catch(e){}
+ let previous=new Map(cards.map(w=>[wordKey(w),{...w}]));
+ let cloudApi=null,cloudUser=null,cloudUnsubscribe=null,cloudRemote=new Map(),cloudReady=false,cloudLoading=false,cloudSent=new Set(),cloudError='';
+ const cloudFields=['hanja','reading','meaning','components','example'];
+ const metaOf=w=>Object.fromEntries(cloudFields.map(k=>[k,w[k]||'']));
+ const countsOf=w=>({right:w.right||0,wrong:w.wrong||0,seen:w.seen||0,streak:w.streak||0});
+ function cloudSave(){if(!safeStorage('set',CLOUDKEY,JSON.stringify(cloudState))){cloudError='기기 저장 공간 부족 · JSON 백업 필요';return false}return true}
+ function cloudStatus(){
+  const el=$('#cloud-status');if(!el)return;
+  const user=cloudUser;
+  $('#cloud-login').hidden=!!user;
+  $('#cloud-login').disabled=cloudLoading;
+  $('#cloud-logout').hidden=!user;
+  $('#cloud-retry').hidden=!cloudError&&!user;
+  el.textContent=cloudError|| (user?(user.email||'Google 계정')+' · '+(!navigator.onLine?'오프라인 · 기기에 저장':cloudState.queue.length?'전송 대기 '+cloudState.queue.length+'건':cloudReady?'개인 기록 동기화 완료':'개인 기록 확인 중…'):(cloudState.owner?'로그아웃 · 기존 계정으로 다시 로그인':'개인 기록 · Google 로그인하면 동기화'));
+ }
+ function appendCloud(kind,items){
+  // Limit each operation to small documents, including large bulk imports.
+  const slices=kind==='reset'?[[]]:Array.from({length:Math.ceil(items.length/35)},(_,i)=>items.slice(i*35,i*35+35));
+  for(const chunk of slices){
+   cloudState.clock=Math.max(Date.now(),cloudState.clock+1);
+   cloudState.queue.push({id:uid(),kind,items:chunk,at:cloudState.clock,device:cloudState.device});
+  }
+  cloudSave();cloudStatus();flushCloud();
+ }
+ function captureCloud(mode){
+  const now=new Map(cards.map(w=>[wordKey(w),{...w}]));
+  if(cloudState.owner&&mode!=='public'&&mode!=='remote'){
+   if(mode==='reset')appendCloud('reset',[]);
+   else{
+    const changes=[];
+    for(const [k,old] of previous)if(!now.has(k))changes.push({k,action:'delete'});
+    for(const [k,w] of now){
+     const old=previous.get(k);
+     if(!old||cloudFields.some(f=>old[f]!==w[f]))changes.push({k,action:'put',word:metaOf(w)});
+     if(mode==='answer'&&old&&(w.right>old.right||w.wrong>old.wrong))changes.push({k,action:'answer',ok:w.right>old.right});
+     else if(mode!=='answer'&&(!old||['right','wrong','seen','streak'].some(f=>w[f]!==old[f]))&& (w.right||w.wrong||w.seen||w.streak))changes.push({k,action:'floor',counts:countsOf(w)});
+    }
+    if(changes.length)appendCloud('change',changes);
+   }
+  }
+  previous=now;
+ }
+ function migrateCloud(){
+  const items=cards.map(w=>({k:wordKey(w),word:metaOf(w),counts:countsOf(w)}));
+  // Existing deletion markers are imported separately, after the legacy union.
+  appendCloud('baseline',items);
+  const deletions=[...hidden].filter(k=>!cards.some(w=>wordKey(w)===k)).map(k=>({k,action:'delete'}));
+  if(deletions.length)appendCloud('change',deletions);
+ }
+ function mergeCloud(remote,pending,current){
+  const ops=new Map(remote);for(const o of pending)ops.set(o.id,o);
+  const sorted=[...ops.values()].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
+  const map=new Map(current.map(w=>[wordKey(w),{...metaOf(w),id:w.id,right:0,wrong:0,seen:0,streak:0}]));
+  const ids=new Map(current.map(w=>[wordKey(w),w.id]));
+  const removed=new Set();
+  const put=(k,word)=>{const prior=map.get(k);map.set(k,{...normalize({...prior,...word,id:ids.get(k)||prior?.id||uid()} )});removed.delete(k)};
+  const floor=(w,c)=>{if(w&&c)for(const f of ['right','wrong','seen','streak'])w[f]=Math.max(w[f]||0,Number(c[f])||0)};
+  for(const o of sorted)if(o.kind==='baseline')for(const x of o.items||[]){put(x.k,x.word);floor(map.get(x.k),x.counts)}
+  for(const o of sorted){
+   if(o.kind==='reset'){for(const w of map.values())Object.assign(w,{right:0,wrong:0,seen:0,streak:0});continue}
+   if(o.kind!=='change')continue;
+   for(const x of o.items||[]){
+    if(x.action==='delete'){map.delete(x.k);removed.add(x.k)}
+    else if(x.action==='put')put(x.k,x.word);
+    else if(x.action==='floor')floor(map.get(x.k),x.counts);
+    else if(x.action==='answer'){
+     const w=map.get(x.k);if(!w)continue;
+     w.seen++;if(x.ok){w.right++;w.streak++}else{w.wrong++;w.streak=0}
+    }
+   }
+  }
+  return {cards:[...map.values()],removed};
+ }
+ function applyCloud(){
+  const merged=mergeCloud(cloudRemote,cloudState.queue,cards);
+  cards=merged.cards;for(const k of merged.removed)hidden.add(k);for(const w of cards)hidden.delete(wordKey(w));
+  saveHidden();persist('remote');renderAll();
+ }
+ function flushCloud(){
+  if(!cloudApi||!cloudUser||!cloudReady||!navigator.onLine)return;
+  const account=cloudUser.uid;
+  for(const o of cloudState.queue){
+   if(cloudSent.has(o.id))continue;
+   cloudSent.add(o.id);
+   cloudApi.setDoc(cloudApi.doc(cloudApi.db,'users',account,'ops',o.id),o).catch(e=>{
+    cloudSent.delete(o.id);if(cloudUser?.uid===account){cloudError='동기화 실패 · '+(e.code||'연결 오류')+' · 기기 기록 유지';cloudStatus()}
+   });
+  }
+ }
+ async function startCloud(){
+  if(cloudLoading||cloudApi)return;
+  cloudLoading=true;cloudError='';cloudStatus();
+  try{
+   const base='https://www.gstatic.com/firebasejs/13.4.0/';
+   const [app,auth,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+   const config={apiKey:'AIzaSyA9RuWFE7YT5ovZ6yeIOzRvsVsDlPJXgZc',authDomain:'hanjagyeol-e30df.firebaseapp.com',projectId:'hanjagyeol-e30df',storageBucket:'hanjagyeol-e30df.firebasestorage.app',messagingSenderId:'399425728140',appId:'1:399425728140:web:f2008c9caceee60709d5a9'};
+   const a=app.initializeApp(config);cloudApi={...auth,...fs,auth:auth.getAuth(a),db:fs.getFirestore(a)};
+   auth.onAuthStateChanged(cloudApi.auth,async user=>{
+    if(cloudUnsubscribe)cloudUnsubscribe();cloudUnsubscribe=null;cloudReady=false;cloudRemote=new Map();cloudSent.clear();
+    cloudUser=null;
+    if(!user){cloudStatus();return}
+    if(cloudState.owner&&cloudState.owner!==user.uid){
+     cloudError='이 기기에 연결했던 Google 계정으로 로그인해 줘 (다른 계정 전송 차단)';
+     await auth.signOut(cloudApi.auth);cloudStatus();return;
+    }
+    cloudUser=user;cloudError='';
+    if(!cloudState.owner){
+     cloudState.owner=user.uid;migrateCloud();cloudSave();
+    }
+    cloudStatus();
+    cloudUnsubscribe=fs.onSnapshot(fs.collection(cloudApi.db,'users',user.uid,'ops'),{includeMetadataChanges:true},snap=>{
+     if(cloudUser?.uid!==user.uid)return;
+     if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+     cloudReady=true;cloudError='';
+     cloudRemote=new Map(snap.docs.map(d=>[d.id,d.data()]));
+     for(const o of cloudRemote.values())cloudState.clock=Math.max(cloudState.clock,Number(o.at)||0);
+     cloudState.queue=cloudState.queue.filter(o=>!cloudRemote.has(o.id));
+     for(const id of cloudRemote.keys())cloudSent.delete(id);
+     cloudSave();applyCloud();cloudStatus();flushCloud();
+    },e=>{cloudReady=false;cloudError='동기화 연결 실패 · '+(e.code||'연결 오류')+' · 기기 기록 유지';cloudStatus()});
+   });
+  }catch(e){cloudError='클라우드 연결 준비 실패 · 인터넷 연결 후 다시 확인';console.warn(e)}
+  finally{cloudLoading=false;cloudStatus()}
+ }
+ $('#cloud-login').addEventListener('click',async()=>{
+  if(!cloudApi){await startCloud();if(!cloudApi)return;showToast('연결 준비 완료 · Google 로그인을 다시 눌러 줘');return}
+  cloudError='';cloudStatus();
+  try{await cloudApi.signInWithPopup(cloudApi.auth,new cloudApi.GoogleAuthProvider())}
+  catch(e){cloudError='Google 로그인 실패 · '+(e.code||'팝업 오류')+' · 팝업 허용 후 재시도';cloudStatus()}
+ });
+ $('#cloud-logout').addEventListener('click',async()=>{
+  if(!cloudApi)return;if(cloudState.queue.length&&!confirm('전송 대기 중인 기록이 있어. 같은 계정으로 다시 로그인하면 이어서 전송돼. 로그아웃할까?'))return;
+  cloudError='';await cloudApi.signOut(cloudApi.auth);
+ });
+ $('#cloud-retry').addEventListener('click',()=>{if(!cloudApi){startCloud();return}if(cloudUser&&!cloudReady){location.reload();return}cloudError='';cloudSent.clear();flushCloud();cloudStatus()});
+ window.addEventListener('online',()=>{if(!cloudApi)startCloud();else{cloudError='';cloudSent.clear();flushCloud();cloudStatus()}});
+ window.addEventListener('offline',cloudStatus);
+ window.addEventListener('focus',()=>{if(!cloudApi)startCloud();else flushCloud()});
+
  function showToast(msg){let el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,2800)}
  async function syncWords(manual=false){
   if(pendingSync)return pendingSync;
@@ -135,7 +280,7 @@
     cards.push(make([w.hanja,w.reading,w.meaning,w.components,w.example]));
     existing.add(key);added++;
    }
-   if(added||removed){persist();renderAll()}
+   if(added||removed){persist("public");renderAll()}
    $('#sync-status').textContent='마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+(added?' · 새 단어 '+added+'개':' · 최신 상태')+(removed?' · 예시 '+removed+'개 삭제':'');
    if(manual)showToast((added||removed)?'추가 '+added+'개 · 예시 삭제 '+removed+'개':'이미 최신 단어장이야');
   })().catch(()=>{$('#sync-status').textContent='연결 실패 · 저장된 단어장 사용 중';if(manual)showToast('인터넷 연결 후 다시 확인해 줘')}).finally(()=>{pendingSync=null});
@@ -161,7 +306,7 @@
  function addOrUpdate(e){e.preventDefault();const wasEditing=Boolean(editId);let a=['#f-hanja','#f-reading','#f-meaning','#f-components','#f-example'].map(s=>$(s).value.trim());if(!a[0]||!a[1]||!a[2])return showToast('한자어·읽기·뜻을 입력해 줘');let duplicate=cards.find(w=>w.hanja===a[0]&&w.reading===a[1]&&w.id!==editId);if(duplicate)return showToast('이미 등록된 한자어와 읽기 조합이야');if(editId){let i=cards.findIndex(w=>w.id===editId);if(i>=0){if(wordKey(cards[i])!==a[0]+'\u0000'+a[1])hidden.add(wordKey(cards[i]));cards[i]={...cards[i],...make(a),id:cards[i].id,right:cards[i].right,wrong:cards[i].wrong,seen:cards[i].seen,streak:cards[i].streak}}}else cards.push(make(a));hidden.delete(a[0]+'\u0000'+a[1]);saveHidden();persist();resetForm();renderAll();showToast(wasEditing?'수정 완료':'단어 저장 완료')}
  function renderStats(){let totalRight=cards.reduce((a,w)=>a+w.right,0),totalWrong=cards.reduce((a,w)=>a+w.wrong,0),n=totalRight+totalWrong;$('#stat-total').textContent=cards.length;$('#stat-seen').textContent=cards.filter(w=>w.seen>0).length;$('#stat-rate').textContent=n?Math.round(totalRight/n*100)+'%':'—';$('#stat-wrong').textContent=totalWrong;let hard=[...cards].filter(w=>w.wrong>0).sort((a,b)=>b.wrong-a.wrong||a.right-b.right).slice(0,8);$('#hard-list').innerHTML=hard.length?hard.map(w=>'<div class="hardrow"><div><strong>'+escapeHTML(w.hanja)+'</strong> &nbsp;'+escapeHTML(w.reading)+' <span class="muted">· '+escapeHTML(w.meaning)+'</span></div><div style="white-space:nowrap;color:var(--red)">오답 '+w.wrong+'회</div></div>').join(''):'<div class="small muted">아직 오답 기록이 없어. 공부를 시작해 봐!</div>'}
  function renderAll(){if(currentId&&!cards.some(w=>w.id===currentId))chooseNext();if(!currentId&&candidates().length)chooseNext();renderCounters();renderStudy();renderWords();renderStats()}
- function record(ok){let w=getCurrent();if(!w||!revealed)return;w.seen++;if(ok){w.right++;w.streak++;sessionCorrect++}else{w.wrong++;w.streak=0;sessionWrong++}persist();chooseNext();renderAll()}
+ function record(ok){let w=getCurrent();if(!w||!revealed)return;w.seen++;if(ok){w.right++;w.streak++;sessionCorrect++}else{w.wrong++;w.streak=0;sessionWrong++}persist("answer");chooseNext();renderAll()}
  function resetSequence(){usedIds=[];currentId=null;chooseNext();renderStudy()}
  function parseTSV(raw){let lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let result=[],bad=0;for(const l of lines){let a=l.split('\t').map(x=>x.trim());if(a.length<3) a=l.split(/\s{2,}/).map(x=>x.trim());if(a.length<3||!a[0]||!a[1]||!a[2]){bad++;continue}if(/^(한자어|한자|漢字)$/i.test(a[0]))continue;result.push(make(a))}return{result,bad}}
  function bulkAdd(){let raw=$('#bulk-input').value.trim();if(!raw)return showToast('먼저 단어 목록을 붙여넣어 줘');let {result,bad}=parseTSV(raw),added=0;let exists=new Set(cards.map(w=>w.hanja+'\u0000'+w.reading));for(let w of result){let k=w.hanja+'\u0000'+w.reading;if(exists.has(k))continue;cards.push(w);hidden.delete(k);exists.add(k);added++}if(!result.length)return showToast('열 구분을 확인해 줘 (탭 또는 두 칸 이상의 공백)');persist();resetSequence();renderAll();showToast(added+'개 추가'+(bad?', '+bad+'줄 형식 확인 필요':'')+' · 중복 '+(result.length-added)+'개 제외');$('#bulk-input').value=''}
@@ -184,14 +329,14 @@
  $('#bulk-example').addEventListener('click',()=>{$('#bulk-input').value='乖離\t괴리\t서로 어긋나거나 동떨어짐\t乖:어그러질 괴 | 離:떠날 리\t이상과 현실의 괴리\n歸結\t귀결\t어떤 과정이나 논의가 일정한 결론에 이름\t歸:돌아갈 귀 | 結:맺을 결\t논의가 하나의 결론으로 귀결되다';showToast('예시를 넣었어. 이미 있는 단어는 중복 등록되지 않아')});
  $('#export-json').addEventListener('click',backup);$('#export-tsv').addEventListener('click',exportTSV);
  $('#import-json-btn').addEventListener('click',()=>$('#import-json').click());$('#import-json').addEventListener('change',importJSON);
- $('#reset-progress').addEventListener('click',()=>{if(!confirm('단어는 남기고 정답·오답·학습 횟수만 모두 0으로 되돌릴까?'))return;cards.forEach(w=>{w.right=0;w.wrong=0;w.seen=0;w.streak=0});sessionCorrect=0;sessionWrong=0;persist();resetSequence();renderAll();showToast('학습 기록을 초기화했어')});
+ $('#reset-progress').addEventListener('click',()=>{if(!confirm('단어는 남기고 정답·오답·학습 횟수만 모두 0으로 되돌릴까?'))return;cards.forEach(w=>{w.right=0;w.wrong=0;w.seen=0;w.streak=0});sessionCorrect=0;sessionWrong=0;persist("reset");resetSequence();renderAll();showToast('학습 기록을 초기화했어')});
  $('#sync-now').addEventListener('click',()=>syncWords(true));
  window.addEventListener('focus',()=>syncWords());
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncWords()});
  $('#go-wrong').addEventListener('click',()=>{settings.filter='wrong';persistSettings();resetSequence();switchTab('study')});
  window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||!$('#pane-study').classList.contains('active'))return;if(e.code==='Space'){e.preventDefault();revealed=!revealed;renderStudy()}if(revealed&&(e.key==='1'||e.key==='ArrowLeft'))record(false);else if(revealed&&(e.key==='2'||e.key==='ArrowRight'))record(true)});
  if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
- persist();resetSequence();renderAll();syncWords();
+ persist();resetSequence();renderAll();syncWords();startCloud();
 })();
 </script>
 </body>
