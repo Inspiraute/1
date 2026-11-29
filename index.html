@@ -113,6 +113,7 @@
  let cloudState={owner:'',device:uid(),queue:[],clock:0};
  try{let saved=JSON.parse(safeStorage('get',CLOUDKEY)||'null');if(saved&&Array.isArray(saved.queue)&&saved.device)cloudState={...cloudState,...saved}}catch(e){}
  let previous=new Map(cards.map(w=>[wordKey(w),{...w}]));
+ let retiredPublic=new Set();
  let cloudApi=null,cloudUser=null,cloudUnsubscribe=null,cloudRemote=new Map(),cloudReady=false,cloudLoading=false,cloudSent=new Set(),cloudError='';
  const cloudFields=['hanja','reading','meaning','components','example'];
  const metaOf=w=>Object.fromEntries(cloudFields.map(k=>[k,w[k]||'']));
@@ -169,7 +170,7 @@
   const removed=new Set();
   const put=(k,word)=>{const prior=map.get(k);map.set(k,{...normalize({...prior,...word,id:ids.get(k)||prior?.id||uid()} )});removed.delete(k)};
   const floor=(w,c)=>{if(w&&c)for(const f of ['right','wrong','seen','streak'])w[f]=Math.max(w[f]||0,Number(c[f])||0)};
-  for(const o of sorted)if(o.kind==='baseline')for(const x of o.items||[]){put(x.k,x.word);floor(map.get(x.k),x.counts)}
+  for(const o of sorted)if(o.kind==='baseline')for(const x of o.items||[]){if(retiredPublic.has(x.k))continue;put(x.k,x.word);floor(map.get(x.k),x.counts)}
   for(const o of sorted){
    if(o.kind==='reset'){for(const w of map.values())Object.assign(w,{right:0,wrong:0,seen:0,streak:0});continue}
    if(o.kind!=='change')continue;
@@ -263,6 +264,7 @@
    const data=await response.json();
    if(data.version!==1||!Array.isArray(data.words))throw Error('데이터 형식 오류');
    // Remove the eight bundled sample cards once, without deleting personal cards.
+   retiredPublic=new Set((Array.isArray(data.removeOnce)?data.removeOnce:[]).filter(x=>x&&x.hanja&&x.reading).map(wordKey));
    let removed=0;
    if(Array.isArray(data.removeOnce)&&!safeStorage('get',EXAMPLES_REMOVED_KEY)){
     const deprecated=new Set(data.removeOnce.filter(x=>x&&x.hanja&&x.reading).map(wordKey));
@@ -280,7 +282,7 @@
     cards.push(make([w.hanja,w.reading,w.meaning,w.components,w.example]));
     existing.add(key);added++;
    }
-   if(added||removed){persist("public");renderAll()}
+   if(added||removed){persist("public");if(cloudReady)applyCloud();else renderAll()}
    $('#sync-status').textContent='마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+(added?' · 새 단어 '+added+'개':' · 최신 상태')+(removed?' · 예시 '+removed+'개 삭제':'');
    if(manual)showToast((added||removed)?'추가 '+added+'개 · 예시 삭제 '+removed+'개':'이미 최신 단어장이야');
   })().catch(()=>{$('#sync-status').textContent='연결 실패 · 저장된 단어장 사용 중';if(manual)showToast('인터넷 연결 후 다시 확인해 줘')}).finally(()=>{pendingSync=null});
