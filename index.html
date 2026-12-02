@@ -378,7 +378,7 @@
  $('#study-area').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='flashcard'){e.preventDefault();revealed=!revealed;renderStudy()}});
  $('#wordform').addEventListener('submit',addOrUpdate);
  $('#cancel-edit').addEventListener('click',resetForm);
- $('#word-search').addEventListener('input',renderWords);
+ $('#word-search').addEventListener('input',()=>renderWords());
  $('#word-list').addEventListener('click',e=>{let b=e.target.closest('[data-word-action]');if(!b)return;if(b.dataset.wordAction==='edit')editWord(b.dataset.id);if(b.dataset.wordAction==='delete'){let w=cards.find(w=>w.id===b.dataset.id);if(!w||!confirm(w.hanja+' ('+w.reading+')을 삭제할까?'))return;hidden.add(wordKey(w));saveHidden();cards=cards.filter(x=>x.id!==w.id);if(editId===w.id)resetForm();persist();renderAll();showToast('단어 삭제 완료')}});
  $('#bulk-add').addEventListener('click',bulkAdd);
  $('#bulk-example').addEventListener('click',()=>{$('#bulk-input').value='乖離\t괴리\t서로 어긋나거나 동떨어짐\t乖:어그러질 괴 | 離:떠날 리\t이상과 현실의 괴리\n歸結\t귀결\t어떤 과정이나 논의가 일정한 결론에 이름\t歸:돌아갈 귀 | 結:맺을 결\t논의가 하나의 결론으로 귀결되다';showToast('예시를 넣었어. 이미 있는 단어는 중복 등록되지 않아')});
@@ -406,6 +406,7 @@
  try{const x=JSON.parse(safeStorage('get',V6KEY)||'null');if(x&&typeof x==='object')v6={...v6,...x}}catch(e){}
  for(const k of ['meta','rad','characters','wordReview','days'])if(!v6[k]||typeof v6[k]!=='object'||Array.isArray(v6[k]))v6[k]={};
  if(!Array.isArray(v6.localEvents))v6.localEvents=[];
+ for(const e of v6.localEvents){e.id||=uid();e.at||=Date.now()}
  const v6Save=()=>safeStorage('set',V6KEY,JSON.stringify(v6));
  const v6Key=w=>w.id.startsWith('char:')?w.id:wordKey(w);
  const v6Meta=w=>v6.meta[v6Key(w)]||{};
@@ -423,7 +424,7 @@
  function v6Event(e){if(e.kind==='reset'){v6.characters={};v6.wordReview={};v6.days={};return}
    if(e.kind==='meta'){v6.meta[e.k]={...(v6.meta[e.k]||{}),...e.value};return}
    if(e.kind==='rad'){v6.rad[e.char]=e.value;return}
-   if(e.kind!=='answer')return;
+   if(e.kind!=='answer'||typeof e.k!=='string')return;
    const at=Number(e.at)||0;if(!at||!['hanja','reading'].includes(e.direction))return;
    if(e.k.startsWith('char:')){const c=v6.characters[e.k]??=emptyCounts();grade(c,e.ok,e.direction)}
    const r=v6.wordReview[e.k]??={};const old=r[e.direction]||{};
@@ -433,26 +434,30 @@
    const key=day(at), d=v6.days[key]??={hanja:[0,0],reading:[0,0]};
    d[e.direction][e.ok?0:1]++;
  }
- function v6Replay(){
+ function collectV6(){
    const ops=new Map(cloudRemote);for(const o of cloudState.queue)ops.set(o.id,o);
-   const list=[...ops.values()].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
-   v6.characters={};v6.wordReview={};v6.days={};
-   // Anonymous events become immutable v6 event operations on first sign-in.
-   for(const e of v6.localEvents)v6Event(e);
-   for(const o of list){
-     if(o.kind==='reset')v6Event({kind:'reset'});
-     if(o.kind==='v6')for(const e of o.items||[])v6Event(e);
-     if(o.kind==='change')for(const x of o.items||[])if(x.action==='answer')v6Event({kind:'answer',k:x.k,ok:x.ok,direction:x.direction,at:o.at});
+   const events=new Map();
+   function add(e,id,at){if(!e||typeof e.kind!=='string')return;const key=e.id||id;if(!key||events.has(key))return;events.set(key,{...e,id:key,at:Number(e.at)||Number(at)||0})}
+   for(const e of v6.localEvents)add(e,e.id,e.at);
+   for(const o of ops.values()){
+     if(o.kind==='reset')add({kind:'reset'},o.id,o.at);
+     if(o.kind==='v6')for(const [i,e] of (o.items||[]).entries())add(e,o.id+':'+i,o.at);
+     if(o.kind==='change')for(const [i,x] of (o.items||[]).entries())if(x.action==='answer')add({kind:'answer',k:x.k,ok:x.ok,direction:x.direction},o.id+':'+i,o.at);
    }
+   return [...events.values()].sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)))
+ }
+ function v6Replay(){
+   v6.characters={};v6.wordReview={};v6.days={};
+   for(const e of collectV6())v6Event(e);
    v6Save();
  }
  function v6Migrate(){
    const list=[...v6.localEvents];
-   for(const [k,value] of Object.entries(v6.meta))list.push({kind:'meta',k,value});
-   for(const [char,value] of Object.entries(v6.rad))list.push({kind:'rad',char,value});
+   for(const [k,value] of Object.entries(v6.meta))list.push({kind:'meta',k,value,id:uid(),at:Date.now()});
+   for(const [char,value] of Object.entries(v6.rad))list.push({kind:'rad',char,value,id:uid(),at:Date.now()});
    if(list.length)appendCloud('v6',list);v6.localEvents=[];v6Save();
  }
- function emitV6(e){if(cloudState.owner)appendCloud('v6',[e]);else v6.localEvents.push(e);v6Event(e);v6Save()}
+ function emitV6(e){e={...e,id:e.id||uid(),at:e.at||Date.now()};if(cloudState.owner)appendCloud('v6',[e]);else v6.localEvents.push(e);v6Event(e);v6Save()}
  function charCards(){
    const m=new Map();
    for(const w of cards){const defs=new Map(w.components.split(/[|;；\n]/).map(x=>x.trim().split(/[:：]/)).filter(x=>x.length>1).map(x=>[x[0].trim(),x.slice(1).join(':').trim()]));
@@ -513,15 +518,16 @@
      const w=getCurrent();
      if(w){$('#direction-note').textContent=(curDir==='hanja'?'읽기':'쓰기')+' · '+levels[level(w,curDir)]+' · 오답률 '+Math.round(rate(w,curDir))+'% · '+(due(w,curDir)>Date.now()?'다음 복습 '+day(due(w,curDir)):'복습 가능')}
      $('#v6-writing').hidden=curDir!=='reading';paint();
+     if(w){const star=document.createElement('button');star.className='btn mini outline';star.textContent=v6Meta(w).star?'★ 즐겨찾기 해제':'☆ 즐겨찾기';star.onclick=()=>{emitV6({kind:'meta',k:v6Key(w),value:{star:!v6Meta(w).star}});renderStudy();renderWords()};$('#study-area .cardbottom')?.append(star)}
    }
    $('#v6-progress').textContent=(retryMode?'오답 재시험 · ':'')+(currentId?position+' / '+quizSize+' 문제':'')+(Number($('#v6-limit').value)===0?' · 계속 학습':'');
  };
  const oldRenderAll=renderAll;
- renderAll=function(){optionsRefresh();if(currentId&&!getCurrent())chooseNext();renderCounters();renderStudy();renderWords();renderStats()};
+ renderAll=function(){optionsRefresh();if(!quizSize&&candidates().length){queue=buildQueue();quizSize=queue.length;position=0;finished=false;chooseNext()}else if(currentId&&!getCurrent())chooseNext();renderCounters();renderStudy();renderWords();renderStats()};
  record=function(ok){let w=getCurrent();if(!w||!revealed)return;const x={key:v6Key(w),d:curDir};
    if(ok)sessionCorrect++;else{sessionWrong++;if(!missed.some(y=>y.key===x.key&&y.d===x.d))missed.push(x)}
    if(w.id.startsWith('char:'))emitV6({kind:'answer',k:x.key,direction:curDir,ok,at:Date.now()});
-   else{grade(w,ok,curDir);persist('answer');const e={kind:'answer',k:x.key,direction:curDir,ok,at:Date.now()};if(cloudState.owner)v6Replay();else{v6.localEvents.push(e);v6Event(e);v6Save()}}
+   else{grade(w,ok,curDir);persist('answer');const e={kind:'answer',k:x.key,direction:curDir,ok,at:Date.now(),id:uid()};if(cloudState.owner)v6Replay();else{v6.localEvents.push(e);v6Event(e);v6Save()}}
    chooseNext();renderAll()
  };
  function retry(items){queue=items.slice();position=0;quizSize=queue.length;missed=[];skipped=[];finished=false;retryMode=true;sessionCorrect=0;sessionWrong=0;chooseNext();renderAll()}
@@ -559,7 +565,7 @@
  for(const id of wordFilters)$('#'+id).addEventListener('input',renderWords);
  $('#v6-filter-reset').onclick=()=>{for(const id of wordFilters){const x=$('#'+id);if(x.tagName==='SELECT')x.selectedIndex=0;else x.value='0'}$('#word-search').value='';renderWords()};
  function editTags(w,tags){emitV6({kind:'meta',k:v6Key(w),value:{tags}})}
- $('#v6-bulk-tag').onclick=()=>{let list=filteredWords();if(!list.length)return;let tag=prompt(list.length+'개 단어에 추가할 태그');if(!tag?.trim())return;const events=list.map(w=>({kind:'meta',k:v6Key(w),value:{tags:[...new Set([...(v6Meta(w).tags||[]),tag.trim()])]}}));if(cloudState.owner)appendCloud('v6',events);else v6.localEvents.push(...events);events.forEach(v6Event);v6Save();optionsRefresh();renderWords()};
+ $('#v6-bulk-tag').onclick=()=>{let list=filteredWords();if(!list.length)return;let tag=prompt(list.length+'개 단어에 추가할 태그');if(!tag?.trim())return;const events=list.map(w=>({kind:'meta',k:v6Key(w),value:{tags:[...new Set([...(v6Meta(w).tags||[]),tag.trim()])]},id:uid(),at:Date.now()}));if(cloudState.owner)appendCloud('v6',events);else v6.localEvents.push(...events);events.forEach(v6Event);v6Save();optionsRefresh();renderWords()};
  $('#word-list').addEventListener('click',e=>{let b=e.target.closest('[data-v6-word]');if(!b)return;let w=cards.find(x=>x.id===b.dataset.id);if(!w)return;
    if(b.dataset.v6Word==='star')emitV6({kind:'meta',k:v6Key(w),value:{star:!v6Meta(w).star}});
    if(b.dataset.v6Word==='tags'){let t=prompt('사용자 태그 (쉼표로 구분). 교재 태그는 자동 유지돼.',(v6Meta(w).tags||[]).join(', '));if(t!==null)editTags(w,[...new Set(t.split(',').map(x=>x.trim()).filter(Boolean))])}
@@ -580,10 +586,21 @@
    html+='<h4>개별 한자 학습</h4><p class="small muted">'+charCards().length+'자 · 학습 '+charCards().filter(w=>w.seen).length+'자 · 누적 오답 '+charCards().reduce((a,w)=>a+w.wrong,0)+'회</p>';$('#v6-graphs').innerHTML=html;
  };
  // Preserve v6 metadata and local events in JSON export; existing import still accepts the original card array.
- $('#export-json').addEventListener('click',e=>{e.stopImmediatePropagation();download('한자결_백업_'+day(Date.now())+'.json',JSON.stringify({app:'hanjagyeol',version:1,exportedAt:new Date().toISOString(),cards,studyV6:v6},null,2),'application/json;charset=utf-8');showToast('백업 파일을 저장했어')},true);
- $('#import-json').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const ext=data.studyV6;if(!ext||!data.cards?.length)return;for(const [k,value] of Object.entries(ext.meta||{})){if(value&&typeof value==='object')emitV6({kind:'meta',k,value:{...(Array.isArray(value.tags)?{tags:value.tags.filter(x=>typeof x==='string')}:{}),...(typeof value.star==='boolean'?{star:value.star}:{})}})}for(const [char,value] of Object.entries(ext.rad||{}))if(typeof value==='string')emitV6({kind:'rad',char,value});optionsRefresh();renderAll()}catch(e){}},true);
+ $('#export-json').addEventListener('click',e=>{e.stopImmediatePropagation();download('한자결_백업_'+day(Date.now())+'.json',JSON.stringify({app:'hanjagyeol',version:1,exportedAt:new Date().toISOString(),cards,studyV6:{...v6,events:collectV6()}},null,2),'application/json;charset=utf-8');showToast('백업 파일을 저장했어')},true);
+ $('#import-json').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{
+   const data=JSON.parse(await file.text());const ext=data.studyV6;if(!ext||!Array.isArray(data.cards)||!data.cards.some(w=>w.hanja&&w.reading&&w.meaning))return;
+   const have=new Set(collectV6().map(e=>e.id));
+   const events=(Array.isArray(ext.events)?ext.events:[]).filter(e=>e&&typeof e.id==='string'&&!have.has(e.id)&&e.kind==='answer'&&typeof e.k==='string'&&typeof e.ok==='boolean'&&['hanja','reading'].includes(e.direction)&&Number.isFinite(e.at)&&e.at>0);
+   // A backup taken after a reset should not revive pre-reset history.
+   const cutoff=Math.max(0,...(Array.isArray(ext.events)?ext.events:[]).filter(e=>e?.kind==='reset').map(e=>Number(e.at)||0));
+   const valid=events.filter(e=>e.at>=cutoff);
+   if(valid.length){if(cloudState.owner)appendCloud('v6',valid);else v6.localEvents.push(...valid)}
+   for(const [k,value] of Object.entries(ext.meta||{})){if(value&&typeof value==='object')emitV6({kind:'meta',k,value:{...(Array.isArray(value.tags)?{tags:value.tags.filter(x=>typeof x==='string')}:{}),...(typeof value.star==='boolean'?{star:value.star}:{})}})}
+   for(const [char,value] of Object.entries(ext.rad||{}))if(typeof value==='string')emitV6({kind:'rad',char,value});
+   v6Replay();optionsRefresh();renderAll()
+ }catch(e){console.warn('v6 backup import',e)}},true);
  // Existing reset operation already resets the original counters; clear new learning-only data too.
- $('#reset-progress').addEventListener('click',e=>{e.stopImmediatePropagation();if(!confirm('단어·태그·즐겨찾기는 남기고 모든 학습 기록을 초기화할까?'))return;cards.forEach(w=>Object.assign(w,emptyCounts()));if(!cloudState.owner)v6.localEvents.push({kind:'reset'});v6Event({kind:'reset'});v6Save();persist('reset');resetSequence();renderAll();showToast('학습 기록을 초기화했어')},true);
+ $('#reset-progress').addEventListener('click',e=>{e.stopImmediatePropagation();if(!confirm('단어·태그·즐겨찾기는 남기고 모든 학습 기록을 초기화할까?'))return;cards.forEach(w=>Object.assign(w,emptyCounts()));if(!cloudState.owner)v6.localEvents.push({kind:'reset',id:uid(),at:Date.now()});v6Event({kind:'reset'});v6Save();persist('reset');resetSequence();renderAll();showToast('학습 기록을 초기화했어')},true);
  // A public word refresh may add new cards after the first empty session.
  const originalSync=syncWords;
  syncWords=async function(manual=false){const before=cards.length;const result=await originalSync(manual);if(!quizSize&&cards.length>before)resetSequence();return result};
