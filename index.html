@@ -389,7 +389,7 @@
  $('#sync-now').addEventListener('click',()=>syncWords(true));
  window.addEventListener('focus',()=>syncWords());
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncWords()});
- function reviewDirection(d){settings.direction=d;settings.filter='wrong';persistSettings();resetSequence();switchTab('study')}
+ function reviewDirection(d){$('#v6-unit').value='word';$('#v6-mode').value='all';$('#v6-tag').value='';$('#v6-rad').value='';$('#v6-length').value='';settings.direction=d;settings.filter='wrong';persistSettings();resetSequence();switchTab('study')}
  $('#read-review').addEventListener('click',()=>reviewDirection('hanja'));
  $('#write-review').addEventListener('click',()=>reviewDirection('reading'));
  $('#go-wrong').addEventListener('click',()=>reviewDirection('mix'));
@@ -403,10 +403,11 @@
  const pairs=['未末','土士','人入','日曰','大犬','王玉','目自','己已巳','戊戌戍','千干','木本末','辨辯瓣','問間聞','晴睛清情請','謹僅勤','敬警','孝考耆','脫說悅','未朱','持待侍','買賣','賞常','候侯','外夕','白百','刀刃','牛午','天夫','休体','過渦禍','改攻','知智','困因','義議儀','令今'];
  // Only verified, explicit examples; users can enter additional radicals per character.
  const radicalSeed={未:'木',末:'木',木:'木',本:'木',土:'土',士:'士',人:'人',入:'入',日:'日',曰:'曰',大:'大',犬:'犬',王:'玉',玉:'玉',目:'目',自:'自',生:'生',言:'言',說:'言',語:'言',讀:'言',話:'言',謹:'言',警:'言',請:'言',議:'言',辯:'言',水:'水',河:'水',海:'水',清:'水',湖:'水',江:'水',流:'水',火:'火',心:'心',情:'心',悅:'心',思:'心',意:'心',手:'手',持:'手',打:'手',口:'口',問:'口',國:'囗',困:'囗',因:'囗',門:'門',間:'門',聞:'耳',耳:'耳',見:'見',金:'金',銀:'金',食:'食',飲:'食',飯:'食',馬:'馬',魚:'魚',鳥:'鳥',女:'女',好:'女',子:'子',孝:'子',山:'山',川:'巛',田:'田',力:'力',勤:'力',月:'月',脫:'肉',肉:'肉',過:'辵',道:'辵',近:'辵',遠:'辵',去:'厶',改:'攴',敬:'攴',知:'矢',僅:'人',考:'老',耆:'老',白:'白',百:'白',牛:'牛',午:'十',天:'大',夫:'大',千:'十',干:'干',刀:'刀',刃:'刀',買:'貝',賣:'貝',休:'人',体:'人'};
- let v6={meta:{},rad:{},characters:{},localEvents:[],wordReview:{},days:{},publicLessons:{}};
+ let v6={meta:{},rad:{},characters:{},localEvents:[],wordReview:{},days:{},publicLessons:{},cachedEvents:[]};
  try{const x=JSON.parse(safeStorage('get',V6KEY)||'null');if(x&&typeof x==='object')v6={...v6,...x}}catch(e){}
  for(const k of ['meta','rad','characters','wordReview','days','publicLessons'])if(!v6[k]||typeof v6[k]!=='object'||Array.isArray(v6[k]))v6[k]={};
  if(!Array.isArray(v6.localEvents))v6.localEvents=[];
+ if(!Array.isArray(v6.cachedEvents))v6.cachedEvents=[];
  for(const e of v6.localEvents){e.id||=uid();e.at||=Date.now()}
  const v6Save=()=>safeStorage('set',V6KEY,JSON.stringify(v6));
  const v6Key=w=>w.id.startsWith('char:')?w.id:wordKey(w);
@@ -439,6 +440,7 @@
    const ops=new Map(cloudRemote);for(const o of cloudState.queue)ops.set(o.id,o);
    const events=new Map();
    function add(e,id,at){if(!e||typeof e.kind!=='string')return;const key=e.id||id;if(!key||events.has(key))return;events.set(key,{...e,id:key,at:Number(e.at)||Number(at)||0})}
+   for(const e of v6.cachedEvents)add(e,e.id,e.at);
    for(const e of v6.localEvents)add(e,e.id,e.at);
    for(const o of ops.values()){
      if(o.kind==='reset')add({kind:'reset'},o.id,o.at);
@@ -449,7 +451,8 @@
  }
  function v6Replay(){
    v6.characters={};v6.wordReview={};v6.days={};
-   for(const e of collectV6())v6Event(e);
+   const events=collectV6();for(const e of events)v6Event(e);
+   if(cloudState.owner)v6.cachedEvents=events;
    v6Save();
  }
  function v6Migrate(){
@@ -474,7 +477,7 @@
  const v6Options=['v6-unit','v6-mode','v6-count','v6-rate','v6-min','v6-length','v6-tag','v6-rad','v6-limit','v6-order'];
  function selectValues(id,values,label){let el=$('#'+id),old=el.value;el.innerHTML='<option value="">'+label+'</option>'+values.map(t=>'<option value="'+escapeHTML(t)+'">'+escapeHTML(t)+'</option>').join('');if(values.includes(old))el.value=old}
  function optionsRefresh(){const tags=[...new Set(cards.flatMap(v6Tags))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));const rad=[...new Set(cards.flatMap(radicals))].sort();for(const id of ['v6-tag','v6-word-tag'])selectValues(id,tags,'전체 태그');for(const id of ['v6-rad','v6-word-rad'])selectValues(id,rad,'전체 부수')}
- let queue=null,position=0,missed=[],skipped=[],finished=false,quizSize=0,drawKey='',strokes=[];
+ let queue=null,position=0,missed=[],skipped=[],finished=false,quizSize=0,strokes=[];
  const oldEligible=eligible;
  eligible=function(w,d){
    const mode=$('#v6-mode').value, a=stats(w,d), n=a.right+a.wrong;
@@ -498,7 +501,7 @@
    let lim=Number($('#v6-limit').value);if(lim>0)p=p.slice(0,lim);
    return p.map(({key,d})=>({key,d}))
  }
- function setQuestion(x){let w=x&&sources().find(w=>v6Key(w)===x.key);if(!w)return false;currentId=w.id;curDir=x.d;revealed=false;strokes=[];drawKey='';return true}
+ function setQuestion(x){let w=x&&sources().find(w=>v6Key(w)===x.key);if(!w)return false;currentId=w.id;curDir=x.d;revealed=false;strokes=[];return true}
  chooseNext=function(){
    if(!queue)queue=buildQueue();
    while(position<queue.length){if(setQuestion(queue[position++]))return}
@@ -523,8 +526,7 @@
    }
    $('#v6-progress').textContent=(retryMode?'오답 재시험 · ':'')+(currentId?position+' / '+quizSize+' 문제':'')+(Number($('#v6-limit').value)===0?' · 계속 학습':'');
  };
- const oldRenderAll=renderAll;
- renderAll=function(){optionsRefresh();if(!quizSize&&candidates().length){queue=buildQueue();quizSize=queue.length;position=0;finished=false;chooseNext()}else if(currentId&&!getCurrent())chooseNext();renderCounters();renderStudy();renderWords();renderStats()};
+  renderAll=function(){optionsRefresh();if(!quizSize&&candidates().length){queue=buildQueue();quizSize=queue.length;position=0;finished=false;chooseNext()}else if(currentId&&!getCurrent())chooseNext();renderCounters();renderStudy();renderWords();renderStats()};
  record=function(ok){let w=getCurrent();if(!w||!revealed)return;const x={key:v6Key(w),d:curDir};
    if(ok)sessionCorrect++;else{sessionWrong++;if(!missed.some(y=>y.key===x.key&&y.d===x.d))missed.push(x)}
    if(w.id.startsWith('char:'))emitV6({kind:'answer',k:x.key,direction:curDir,ok,at:Date.now()});
