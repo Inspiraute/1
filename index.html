@@ -300,6 +300,7 @@
    if(!response.ok)throw Error('HTTP '+response.status);
    const data=await response.json();
    if(data.version!==1||!Array.isArray(data.words))throw Error('데이터 형식 오류');
+   for(const x of data.words){if(x?.hanja&&x?.reading&&typeof x.lesson==='string'){const k=wordKey(x);v6.publicLessons[k]=[...new Set([...(v6.publicLessons[k]||[]),x.lesson])]}}v6Save();
    // Remove the eight bundled sample cards once, without deleting personal cards.
    retiredPublic=new Set((Array.isArray(data.removeOnce)?data.removeOnce:[]).filter(x=>x&&x.hanja&&x.reading).map(wordKey));
    let removed=0;
@@ -402,15 +403,15 @@
  const pairs=['未末','土士','人入','日曰','大犬','王玉','目自','己已巳','戊戌戍','千干','木本末','辨辯瓣','問間聞','晴睛清情請','謹僅勤','敬警','孝考耆','脫說悅','未朱','持待侍','買賣','賞常','候侯','外夕','白百','刀刃','牛午','天夫','休体','過渦禍','改攻','知智','困因','義議儀','令今'];
  // Only verified, explicit examples; users can enter additional radicals per character.
  const radicalSeed={未:'木',末:'木',木:'木',本:'木',土:'土',士:'士',人:'人',入:'入',日:'日',曰:'曰',大:'大',犬:'犬',王:'玉',玉:'玉',目:'目',自:'自',生:'生',言:'言',說:'言',語:'言',讀:'言',話:'言',謹:'言',警:'言',請:'言',議:'言',辯:'言',水:'水',河:'水',海:'水',清:'水',湖:'水',江:'水',流:'水',火:'火',心:'心',情:'心',悅:'心',思:'心',意:'心',手:'手',持:'手',打:'手',口:'口',問:'口',國:'囗',困:'囗',因:'囗',門:'門',間:'門',聞:'耳',耳:'耳',見:'見',金:'金',銀:'金',食:'食',飲:'食',飯:'食',馬:'馬',魚:'魚',鳥:'鳥',女:'女',好:'女',子:'子',孝:'子',山:'山',川:'巛',田:'田',力:'力',勤:'力',月:'月',脫:'肉',肉:'肉',過:'辵',道:'辵',近:'辵',遠:'辵',去:'厶',改:'攴',敬:'攴',知:'矢',僅:'人',考:'老',耆:'老',白:'白',百:'白',牛:'牛',午:'十',天:'大',夫:'大',千:'十',干:'干',刀:'刀',刃:'刀',買:'貝',賣:'貝',休:'人',体:'人'};
- let v6={meta:{},rad:{},characters:{},localEvents:[],wordReview:{},days:{}};
+ let v6={meta:{},rad:{},characters:{},localEvents:[],wordReview:{},days:{},publicLessons:{}};
  try{const x=JSON.parse(safeStorage('get',V6KEY)||'null');if(x&&typeof x==='object')v6={...v6,...x}}catch(e){}
- for(const k of ['meta','rad','characters','wordReview','days'])if(!v6[k]||typeof v6[k]!=='object'||Array.isArray(v6[k]))v6[k]={};
+ for(const k of ['meta','rad','characters','wordReview','days','publicLessons'])if(!v6[k]||typeof v6[k]!=='object'||Array.isArray(v6[k]))v6[k]={};
  if(!Array.isArray(v6.localEvents))v6.localEvents=[];
  for(const e of v6.localEvents){e.id||=uid();e.at||=Date.now()}
  const v6Save=()=>safeStorage('set',V6KEY,JSON.stringify(v6));
  const v6Key=w=>w.id.startsWith('char:')?w.id:wordKey(w);
  const v6Meta=w=>v6.meta[v6Key(w)]||{};
- const v6Tags=w=>[...new Set([...(LESSONS[wordKey(w)]||[]),...(w.sourceTags||[]),...(v6Meta(w).tags||[])])];
+ const v6Tags=w=>[...new Set([...(LESSONS[wordKey(w)]||[]),...(v6.publicLessons[wordKey(w)]||[]),...(w.sourceTags||[]),...(v6Meta(w).tags||[])])];
  const charsOf=w=>[...w.hanja].filter(c=>/\p{Script=Han}/u.test(c));
  const radicals=w=>[...new Set(charsOf(w).map(c=>v6.rad[c]||radicalSeed[c]||'미등록'))];
  const v6Len=(w,n)=>!n||(n==='4'?charsOf(w).length>=4:charsOf(w).length===Number(n));
@@ -422,8 +423,8 @@
  const last=(w,d)=>review(w,d).last||0;
  function day(at){const t=new Date(at+9*3600000);return t.toISOString().slice(0,10)}
  function v6Event(e){if(e.kind==='reset'){v6.characters={};v6.wordReview={};v6.days={};return}
-   if(e.kind==='meta'){v6.meta[e.k]={...(v6.meta[e.k]||{}),...e.value};return}
-   if(e.kind==='rad'){v6.rad[e.char]=e.value;return}
+   if(e.kind==='meta'&&typeof e.k==='string'&&e.value&&typeof e.value==='object'){v6.meta[e.k]={...(v6.meta[e.k]||{}),...e.value};return}
+   if(e.kind==='rad'&&typeof e.char==='string'&&typeof e.value==='string'){v6.rad[e.char]=e.value;return}
    if(e.kind!=='answer'||typeof e.k!=='string')return;
    const at=Number(e.at)||0;if(!at||!['hanja','reading'].includes(e.direction))return;
    if(e.k.startsWith('char:')){const c=v6.characters[e.k]??=emptyCounts();grade(c,e.ok,e.direction)}
@@ -516,7 +517,7 @@
    }else{
      oldRenderStudy();
      const w=getCurrent();
-     if(w){$('#direction-note').textContent=(curDir==='hanja'?'읽기':'쓰기')+' · '+levels[level(w,curDir)]+' · 오답률 '+Math.round(rate(w,curDir))+'% · '+(due(w,curDir)>Date.now()?'다음 복습 '+day(due(w,curDir)):'복습 가능')}
+     if(w){$('#mastered-count').innerHTML=sources().filter(x=>directions().every(d=>level(x,d)>=3)).length+'<span class="small muted"> '+($('#v6-unit').value==='char'||$('#v6-mode').value==='similar'?'한자':'단어')+'</span>';$('#direction-note').textContent=(curDir==='hanja'?'읽기':'쓰기')+' · '+levels[level(w,curDir)]+' · 오답률 '+Math.round(rate(w,curDir))+'% · '+(due(w,curDir)>Date.now()?'다음 복습 '+day(due(w,curDir)):'복습 가능')}
      $('#v6-writing').hidden=curDir!=='reading';paint();
      if(w){const star=document.createElement('button');star.className='btn mini outline';star.textContent=v6Meta(w).star?'★ 즐겨찾기 해제':'☆ 즐겨찾기';star.onclick=()=>{emitV6({kind:'meta',k:v6Key(w),value:{star:!v6Meta(w).star}});renderStudy();renderWords()};$('#study-area .cardbottom')?.append(star)}
    }
@@ -603,7 +604,7 @@
  $('#reset-progress').addEventListener('click',e=>{e.stopImmediatePropagation();if(!confirm('단어·태그·즐겨찾기는 남기고 모든 학습 기록을 초기화할까?'))return;cards.forEach(w=>Object.assign(w,emptyCounts()));if(!cloudState.owner)v6.localEvents.push({kind:'reset',id:uid(),at:Date.now()});v6Event({kind:'reset'});v6Save();persist('reset');resetSequence();renderAll();showToast('학습 기록을 초기화했어')},true);
  // A public word refresh may add new cards after the first empty session.
  const originalSync=syncWords;
- syncWords=async function(manual=false){const before=cards.length;const result=await originalSync(manual);if(!quizSize&&cards.length>before)resetSequence();return result};
+ syncWords=async function(manual=false){const before=cards.length;const result=await originalSync(manual);if(!quizSize&&cards.length>before)resetSequence();else optionsRefresh();return result};
  optionsRefresh();
 
  persist();resetSequence();renderAll();syncWords();startCloud();
